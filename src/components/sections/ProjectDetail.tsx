@@ -18,8 +18,8 @@ const directionTo: Record<Section, 1 | -1> = { home: -1, projects: -1, about: 1,
 
 const linkLabels: Record<keyof NonNullable<Project['links']>, string> = {
   live: 'Visit site',
-  docs: 'Docs',
-  github: 'GitHub',
+  docs: 'Play in the docs',
+  github: 'Read the source',
   npm: 'npm',
 };
 
