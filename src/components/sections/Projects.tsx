@@ -6,7 +6,7 @@ import { ProjectCard } from '@/components/ui/ProjectCard';
 import { getFeaturedProjects } from '@/data/projects';
 
 // Temporary flag to show "Coming Soon" state
-const SHOW_COMING_SOON = true;
+const SHOW_COMING_SOON = false;
 
 export const Projects = forwardRef<HTMLElement>((props, ref) => {
   const gridRef = useRef<HTMLDivElement>(null);

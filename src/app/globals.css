@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Tailwind's dark: variant follows the site's theme toggle (html.dark), not just the OS setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   /* === Sky Blue Gradient Colors === */
   --sky-light: #7DD3FC;

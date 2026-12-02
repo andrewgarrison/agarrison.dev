@@ -456,7 +456,12 @@ export class JellyBlob {
   destroy() {
     if (this.raf) cancelAnimationFrame(this.raf);
     this.raf = 0;
-    this.gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    // Free the program, but keep the context alive. A canvas hands back the
+    // same context forever, so losing it here would leave the next JellyBlob
+    // on this canvas (React Strict Mode's remount, or Fast Refresh) with a
+    // dead WebGL context and no 2D fallback, and Chromium paints a sad face.
+    if (this.gl && this.program) this.gl.deleteProgram(this.program);
+    this.program = null;
   }
 
   private frame = (now: number) => {

@@ -2,7 +2,7 @@
 
 import { useRef, useEffect, useCallback, useState } from 'react';
 import useSound from 'use-sound';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useTheme } from '@/context/ThemeContext';
 import { JellyBlob, JELLY_PALETTES, type Pill } from './jelly/JellyBlob';
 import { SECTION_CHANGE_EVENT } from '@/components/SiteShell';
@@ -21,7 +21,12 @@ const BLOB_INSET_Y = 3;
 // How far the canvas reaches past the dock, so wobbles and the shadow aren't clipped.
 const CANVAS_MARGIN = 12;
 
-const sectionForPath = (path: string) => navItems.find((item) => item.path === path)?.section;
+// Pages under a section (e.g. /projects/agar) sit under that section's item.
+const sectionForPath = (path: string) =>
+  navItems.find((item) => item.path === path)?.section ??
+  navItems.find((item) => item.path !== '/' && path.startsWith(`${item.path}/`))?.section;
+
+const pathFor = (section: Section) => navItems.find((item) => item.section === section)?.path;
 
 export function Dock() {
   // Each section is a real route, so the initial path comes from Next. It is the
@@ -29,6 +34,7 @@ export function Dock() {
   // direct load of /about etc. After that, in-app navigation uses pushState and
   // popstate, which update activePath below.
   const initialPath = usePathname();
+  const router = useRouter();
   const [activePath, setActivePath] = useState<string>(initialPath);
   const activePathRef = useRef(activePath);
   useEffect(() => {
@@ -105,6 +111,17 @@ export function Dock() {
     jellyRef.current?.setPalette(JELLY_PALETTES[resolvedTheme]);
   }, [resolvedTheme]);
 
+  // Follow route changes made outside the dock, like a project card link or the
+  // project page's "All projects" link.
+  useEffect(() => {
+    if (initialPath === activePathRef.current) return;
+    activePathRef.current = initialPath;
+    setActivePath(initialPath);
+    const section = sectionForPath(initialPath);
+    const pill = section ? pillFor(section) : null;
+    if (pill) jellyRef.current?.moveTo(pill);
+  }, [initialPath, pillFor]);
+
   // Keep the highlight and blob in sync on browser back/forward.
   useEffect(() => {
     const syncPath = () => {
@@ -126,22 +143,26 @@ export function Dock() {
 
   // Ask the page to navigate. It refuses mid-transition, and then the blob stays.
   const navigate = useCallback((section: Section): boolean => {
+    const path = pathFor(section);
+    if (!path) return false;
     const globalWindow = window as Window & { navigateToSection?: (section: Section) => boolean };
-    if (!globalWindow.navigateToSection?.(section)) return false;
-    const path = navItems.find((item) => item.section === section)?.path;
-    if (path) {
-      activePathRef.current = path;
-      setActivePath(path);
+    if (globalWindow.navigateToSection) {
+      if (!globalWindow.navigateToSection(section)) return false;
+    } else {
+      // Not on the section shell (e.g. a project page), so this is a real route change.
+      router.push(path);
     }
+    activePathRef.current = path;
+    setActivePath(path);
     return true;
-  }, []);
+  }, [router]);
 
   // Press: tug toward another item, or squish the active one.
   const handlePress = useCallback((section: Section) => {
     const jelly = jellyRef.current;
     if (!jelly) return;
     pressed.current = section;
-    if (section === sectionForPath(activePathRef.current)) {
+    if (pathFor(section) === activePathRef.current) {
       jelly.pressInPlace();
       return;
     }
@@ -156,7 +177,8 @@ export function Dock() {
     pressed.current = null;
     if (!jelly || wasPressed === null) return;
 
-    const isOther = section !== sectionForPath(activePathRef.current);
+    // On a page under a section, its own item still navigates (back to the list).
+    const isOther = pathFor(section) !== activePathRef.current;
     if (wasPressed === section && isOther && navigate(section)) {
       jelly.release(pillFor(section));
     } else {
@@ -194,7 +216,7 @@ export function Dock() {
         <canvas ref={canvasRef} aria-hidden="true" className="absolute pointer-events-none z-0" />
 
         {navItems.map((item) => {
-          const isActive = activePath === item.path;
+          const isActive = sectionForPath(activePath) === item.section;
 
           return (
             <button
@@ -223,7 +245,7 @@ export function Dock() {
               onClick={(e) => handleKeyboardClick(e, item.section)}
               className={isActive ? 'dock-item dock-item-active' : 'dock-item dock-item-inactive'}
               aria-label={`Navigate to ${item.label}`}
-              aria-current={isActive ? 'page' : undefined}
+              aria-current={activePath === item.path ? 'page' : isActive ? 'true' : undefined}
             >
               <span className="relative z-10">{item.label}</span>
             </button>
