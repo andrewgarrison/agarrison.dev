@@ -8,6 +8,7 @@ import { Projects } from '@/components/sections/Projects';
 import { About } from '@/components/sections/About';
 import { Contact } from '@/components/sections/Contact';
 import { SwipeHint } from '@/components/ui/SwipeHint';
+import { peekPendingEntry, clearPendingEntry } from '@/lib/routeTransition';
 
 export type Section = 'home' | 'projects' | 'about' | 'contact';
 
@@ -61,7 +62,10 @@ export default function SiteShell({ initialSection }: { initialSection: Section 
   // No URL sniffing needed for the initial render.
   const [activeSection, setActiveSection] = useState<Section>(initialSection);
   const [isAnimating, setIsAnimating] = useState(false);
-  const [lastDirection, setLastDirection] = useState<number>(1);
+  // Set when a project page slid out to get here, so this section slides in
+  // from the matching side instead of appearing in place.
+  const [arrival] = useState(() => peekPendingEntry(initialSection));
+  const [lastDirection, setLastDirection] = useState<number>(arrival?.direction ?? 1);
   const [lastDistance, setLastDistance] = useState<number>(1);
   // The section being transitioned to. Kept visible (alongside the active
   // section) for the duration of the GSAP transition so the entry animation
@@ -88,6 +92,33 @@ export default function SiteShell({ initialSection }: { initialSection: Section 
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, [initialSection]);
+
+  // Arriving from a project page: slide the section in, the same way an
+  // in-page section transition brings the next section in. Home is left to
+  // the hero intro below, which already plays from the arrival's direction.
+  useGSAP(() => {
+    clearPendingEntry();
+    if (!arrival || initialSection === 'home') return;
+    const sectionRefs: Record<Section, React.RefObject<HTMLElement | null>> = {
+      home: heroRef,
+      projects: projectsRef,
+      about: aboutRef,
+      contact: contactRef,
+    };
+    const el = sectionRefs[initialSection].current;
+    if (!el) return;
+    const direction = arrival.direction;
+    const ease = 'back.out(1.25)';
+    gsap.fromTo(el, { opacity: 0, x: 80 * direction }, { opacity: 1, x: 0, duration: 0.5, ease });
+    const heading = el.querySelector('.section-heading');
+    const content = el.querySelector('.section-content');
+    if (heading) {
+      gsap.fromTo(heading, { opacity: 0, x: 20 * direction }, { opacity: 1, x: 0, duration: 0.5, delay: 0.15, ease });
+    }
+    if (content) {
+      gsap.fromTo(content, { opacity: 0, x: 20 * direction }, { opacity: 1, x: 0, duration: 0.5, delay: 0.25, ease });
+    }
+  }, { dependencies: [] });
 
   // Animate initial hero content. This runs only on the initial mount
   // (direct load). When arriving at home via in-app navigation, the section

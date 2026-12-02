@@ -1,7 +1,8 @@
 'use client';
 
-import { useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { GlassCard } from '@/components/ui/GlassCard';
@@ -9,6 +10,11 @@ import { ProjectMedia } from '@/components/ui/ProjectMedia';
 import { ProjectStatus } from '@/components/ui/ProjectStatus';
 import { ProjectDefinition } from '@/components/ui/ProjectDefinition';
 import type { Project } from '@/data/projects';
+import { sectionPaths, setPendingEntry, type Section } from '@/lib/routeTransition';
+
+// A project page sits inside Projects. Going back to the list or home moves
+// backward; About and Contact are forward.
+const directionTo: Record<Section, 1 | -1> = { home: -1, projects: -1, about: 1, contact: 1 };
 
 const linkLabels: Record<keyof NonNullable<Project['links']>, string> = {
   live: 'Visit site',
@@ -44,6 +50,46 @@ function ProjectLinks({ project }: { project: Project }) {
 // the story told as one skill per section.
 export function ProjectDetail({ project }: { project: Project }) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const leaving = useRef(false);
+
+  // Slide this page out the way the section transitions do, then change route.
+  // The section page reads the direction and slides itself in.
+  const leaveTo = useCallback(
+    (section: Section): boolean => {
+      if (leaving.current) return false;
+      leaving.current = true;
+      const path = sectionPaths[section];
+      const root = rootRef.current;
+      if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        router.push(path);
+        return true;
+      }
+      const direction = directionTo[section];
+      setPendingEntry(section, direction);
+      gsap.to(root, {
+        opacity: 0,
+        x: -80 * direction,
+        duration: 0.35,
+        ease: 'power2.in',
+        onComplete: () => router.push(path),
+      });
+      return true;
+    },
+    [router]
+  );
+
+  // The dock calls window.navigateToSection when it exists (see SiteShell).
+  // Registering it here gives project pages the same slide out, and warming
+  // the section routes keeps the swap after the slide from stalling.
+  useEffect(() => {
+    for (const path of Object.values(sectionPaths)) router.prefetch(path);
+    const globalWindow = window as Window & { navigateToSection?: (section: Section) => boolean };
+    globalWindow.navigateToSection = leaveTo;
+    return () => {
+      if (globalWindow.navigateToSection === leaveTo) delete globalWindow.navigateToSection;
+    };
+  }, [leaveTo, router]);
 
   useGSAP(
     () => {
@@ -63,6 +109,12 @@ export function ProjectDetail({ project }: { project: Project }) {
         <header className="detail-reveal flex flex-col gap-4">
           <Link
             href="/projects"
+            onClick={(e) => {
+              // Keep new-tab and other modified clicks as plain links.
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              e.preventDefault();
+              leaveTo('projects');
+            }}
             className="self-start text-sm text-white/70 hover:text-white transition-colors"
           >
             <span aria-hidden="true">←</span> All projects

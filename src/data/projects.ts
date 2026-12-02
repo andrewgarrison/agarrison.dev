@@ -58,7 +58,7 @@ export interface Project {
   tags: string[];
   featured: boolean;
   status: 'in-progress' | 'shipped';
-  /** Short progress note next to the status, e.g. "3 of ~16 components". */
+  /** Short progress note next to the status, e.g. "6 components built". */
   statusNote?: string;
   definition?: ProjectDefinition;
   media?: ProjectMedia;
@@ -94,7 +94,7 @@ export const projects: Project[] = [
     tags: ['React', 'TypeScript', 'WebGL2', 'Accessibility', 'Design Systems'],
     featured: true,
     status: 'in-progress',
-    statusNote: '3 of ~16 components',
+    statusNote: '6 components built',
     media: {
       light: { video: '/projects/agar/agar-hero-light.mp4', poster: '/projects/agar/agar-hero-light.jpg' },
       dark: { video: '/projects/agar/agar-hero-dark.mp4', poster: '/projects/agar/agar-hero-dark.jpg' },
