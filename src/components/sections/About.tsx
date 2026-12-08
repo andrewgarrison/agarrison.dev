@@ -134,11 +134,6 @@ export const About = forwardRef<HTMLElement>((props, ref) => {
               agents.
             </p>
             <p>
-              I&apos;m also down a rabbit hole on AI and 3D right now, world models especially. The
-              idea that we&apos;re getting close to AI that can genuinely reason about physical space
-              is wild, and I can&apos;t look away.
-            </p>
-            <p>
               Outside of work I just wrapped up months of training to run my first marathon, the
               California International Marathon in December. Glad I did it, happy to be done, and
               shifting that energy elsewhere. I&apos;m getting married in San Francisco in September
