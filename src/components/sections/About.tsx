@@ -59,10 +59,10 @@ const skills = [
 ];
 
 const currently = [
-  'Rebuilding this site in the open. The contact page just got a rewrite',
-  'Training for the California International Marathon on Dec 6. Sub-4 or bust',
-  'Down the AI + 3D rabbit hole, world models especially',
-  'Planning a wedding for September 2027',
+  'Rebuilding this site in the open',
+  'Marathon done, CIM on Dec 6 in 4:08, taking a break from the distance',
+  'Building Zotrella, a 3D workspace for AI agents',
+  'Getting married in San Francisco, September 2027',
 ];
 
 export const About = forwardRef<HTMLElement>((props, ref) => {
@@ -131,19 +131,20 @@ export const About = forwardRef<HTMLElement>((props, ref) => {
           </h2>
           <div className="section-content space-y-4 text-base sm:text-lg text-white/80">
             <p>
-              Hey, I&apos;m Andrew, a senior frontend engineer at Circle in San Francisco. I build
-              interfaces for a living, and these days that means directing a small army of coding
-              agents.
+              Hey, I&apos;m Andrew, a frontend engineer in San Francisco. I build interfaces for a
+              living, and these days that means directing a small army of coding agents.
             </p>
             <p>
               I&apos;m also down a rabbit hole on AI and 3D right now, world models especially. The
               idea that we&apos;re getting close to AI that can genuinely reason about physical space
-              is wild, and I can&apos;t look away.
+              is wild, and I can&apos;t look away. I&apos;m building Zotrella, a 3D workspace for AI
+              agents, to poke at that.
             </p>
             <p>
-              Outside of work I&apos;m training for a sub-4-hour marathon and planning a wedding. Not
-              looking for a new role, but I&apos;m always up for interesting ideas, and coffee if
-              you&apos;re in SF.
+              Outside of work I ran the California International Marathon in December and finished
+              in 4:08, and I&apos;m getting married in San Francisco in September 2027. I live here
+              with my fiancee Hannah and our cat Ginger. Not looking for a new role, but I&apos;m
+              always up for interesting ideas, and coffee if you&apos;re in SF.
             </p>
           </div>
         </GlassCard>
@@ -172,23 +173,9 @@ export const About = forwardRef<HTMLElement>((props, ref) => {
         {/* Skills Section */}
         <GlassCard className="p-5 sm:p-8 md:p-12" variant="default">
           <h3 className="section-heading font-serif text-2xl sm:text-3xl md:text-4xl font-medium tracking-tight text-white mb-4 sm:mb-6">
-            Skills & Expertise
+            Skills
           </h3>
           <div ref={skillsRef} className="section-content">
-            <div className="mb-6">
-              <h4 className="text-xl font-medium text-white mb-3">Frontend Development</h4>
-              <p className="text-white/70 mb-4">
-                Deep technical understanding of modern web technologies, from semantic HTML and responsive
-                CSS to complex state management and animation systems.
-              </p>
-            </div>
-            <div className="mb-6">
-              <h4 className="text-xl font-medium text-white mb-3">Agentic Coding</h4>
-              <p className="text-white/70 mb-4">
-                Advanced workflows utilizing AI-powered coding tools, including multi-subagent workflows
-                with Git worktrees and sophisticated automation patterns.
-              </p>
-            </div>
             <div className="flex flex-wrap gap-3">
               {skills.map((skill) => (
                 <span
