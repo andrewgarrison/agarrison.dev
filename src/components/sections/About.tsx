@@ -59,10 +59,8 @@ const skills = [
 ];
 
 const currently = [
-  'Rebuilding this site in the open. The contact page just got a rewrite',
-  'Training for the California International Marathon on Dec 6. Sub-4 or bust',
-  'Down the AI + 3D rabbit hole, world models especially',
-  'Planning a wedding for September 2027',
+  'Rebuilding this site in the open',
+  'Getting married in San Francisco, September 2027',
 ];
 
 export const About = forwardRef<HTMLElement>((props, ref) => {
@@ -141,9 +139,11 @@ export const About = forwardRef<HTMLElement>((props, ref) => {
               is wild, and I can&apos;t look away.
             </p>
             <p>
-              Outside of work I&apos;m training for a sub-4-hour marathon and planning a wedding. Not
-              looking for a new role, but I&apos;m always up for interesting ideas, and coffee if
-              you&apos;re in SF.
+              Outside of work I just wrapped up months of training to run my first marathon, the
+              California International Marathon in December. Glad I did it, happy to be done, and
+              shifting that energy elsewhere. I&apos;m getting married in San Francisco in September
+              2027, and I live here with my fiancee Hannah and our cat Ginger. Not looking for a
+              new role, but I&apos;m always up for interesting ideas, and coffee if you&apos;re in SF.
             </p>
           </div>
         </GlassCard>
@@ -172,23 +172,9 @@ export const About = forwardRef<HTMLElement>((props, ref) => {
         {/* Skills Section */}
         <GlassCard className="p-5 sm:p-8 md:p-12" variant="default">
           <h3 className="section-heading font-serif text-2xl sm:text-3xl md:text-4xl font-medium tracking-tight text-white mb-4 sm:mb-6">
-            Skills & Expertise
+            Skills
           </h3>
           <div ref={skillsRef} className="section-content">
-            <div className="mb-6">
-              <h4 className="text-xl font-medium text-white mb-3">Frontend Development</h4>
-              <p className="text-white/70 mb-4">
-                Deep technical understanding of modern web technologies, from semantic HTML and responsive
-                CSS to complex state management and animation systems.
-              </p>
-            </div>
-            <div className="mb-6">
-              <h4 className="text-xl font-medium text-white mb-3">Agentic Coding</h4>
-              <p className="text-white/70 mb-4">
-                Advanced workflows utilizing AI-powered coding tools, including multi-subagent workflows
-                with Git worktrees and sophisticated automation patterns.
-              </p>
-            </div>
             <div className="flex flex-wrap gap-3">
               {skills.map((skill) => (
                 <span
