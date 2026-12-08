@@ -60,7 +60,6 @@ const skills = [
 
 const currently = [
   'Rebuilding this site in the open',
-  'Settling into a new office at Circle',
   'Getting married in San Francisco, September 2027',
 ];
 
