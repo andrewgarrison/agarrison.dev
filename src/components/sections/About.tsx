@@ -61,7 +61,6 @@ const skills = [
 const currently = [
   'Rebuilding this site in the open',
   'Marathon done, CIM on Dec 6 in 4:08, taking a break from the distance',
-  'Building Zotrella, a 3D workspace for AI agents',
   'Getting married in San Francisco, September 2027',
 ];
 
@@ -131,14 +130,14 @@ export const About = forwardRef<HTMLElement>((props, ref) => {
           </h2>
           <div className="section-content space-y-4 text-base sm:text-lg text-white/80">
             <p>
-              Hey, I&apos;m Andrew, a frontend engineer in San Francisco. I build interfaces for a
-              living, and these days that means directing a small army of coding agents.
+              Hey, I&apos;m Andrew, a senior frontend engineer at Circle in San Francisco. I build
+              interfaces for a living, and these days that means directing a small army of coding
+              agents.
             </p>
             <p>
               I&apos;m also down a rabbit hole on AI and 3D right now, world models especially. The
               idea that we&apos;re getting close to AI that can genuinely reason about physical space
-              is wild, and I can&apos;t look away. I&apos;m building Zotrella, a 3D workspace for AI
-              agents, to poke at that.
+              is wild, and I can&apos;t look away.
             </p>
             <p>
               Outside of work I ran the California International Marathon in December and finished
