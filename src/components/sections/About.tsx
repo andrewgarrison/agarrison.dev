@@ -60,7 +60,7 @@ const skills = [
 
 const currently = [
   'Rebuilding this site in the open',
-  'Marathon done, CIM on Dec 6 in 4:08, taking a break from the distance',
+  'Settling into a new office at Circle',
   'Getting married in San Francisco, September 2027',
 ];
 
@@ -140,10 +140,11 @@ export const About = forwardRef<HTMLElement>((props, ref) => {
               is wild, and I can&apos;t look away.
             </p>
             <p>
-              Outside of work I ran the California International Marathon in December and finished
-              in 4:08, and I&apos;m getting married in San Francisco in September 2027. I live here
-              with my fiancee Hannah and our cat Ginger. Not looking for a new role, but I&apos;m
-              always up for interesting ideas, and coffee if you&apos;re in SF.
+              Outside of work I just wrapped up months of training to run my first marathon, the
+              California International Marathon in December. Glad I did it, happy to be done, and
+              shifting that energy elsewhere. I&apos;m getting married in San Francisco in September
+              2027, and I live here with my fiancee Hannah and our cat Ginger. Not looking for a
+              new role, but I&apos;m always up for interesting ideas, and coffee if you&apos;re in SF.
             </p>
           </div>
         </GlassCard>
