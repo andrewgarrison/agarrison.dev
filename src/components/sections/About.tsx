@@ -55,7 +55,6 @@ const skills = [
   'Agentic Coding',
   'Claude Code',
   'Multi-Agent Workflows',
-  'Git Worktrees',
   'Web Accessibility',
 ];
 
