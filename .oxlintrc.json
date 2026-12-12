@@ -1,0 +1,132 @@
+// Read by `bun lint`. Every category is on, at error. A rule is only turned off
+// below when it contradicts another rule or a project decision, or can't work
+// with React, Next.js or this site's animation code; each one says why. Rules
+// only stay or grow: don't turn one off without a reason here.
+{
+  "plugins": [
+    "eslint",
+    "typescript",
+    "unicorn",
+    "react",
+    "react-perf",
+    "jsx-a11y",
+    "import",
+    "oxc",
+    "promise",
+    "node",
+    "vitest",
+    "nextjs"
+  ],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "pedantic": "error",
+    "perf": "error",
+    "style": "error",
+    "restriction": "error",
+    "nursery": "error"
+  },
+  "rules": {
+    // Configured, not off.
+    "eslint/capitalized-comments": ["error", "always", { "ignoreConsecutiveComments": true }],
+    "eslint/no-duplicate-imports": ["error", { "allowSeparateTypeImports": true }],
+    "eslint/func-style": ["error", "declaration", { "allowArrowFunctions": true }],
+    "eslint/one-var": ["error", "never"],
+    "react/jsx-filename-extension": ["error", { "extensions": [".tsx"] }],
+    "react/jsx-max-depth": ["error", { "max": 8 }],
+    "unicorn/filename-case": ["error", { "cases": { "camelCase": true, "pascalCase": true } }],
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
+    "vitest/consistent-test-filename": ["error", { "pattern": ".*\\.test\\.[tj]sx?$" }],
+    "react/only-export-components": ["error", { "allowExportNames": ["useTheme"] }], // A context's hook lives with its provider.
+    "react/function-component-definition": [
+      "error",
+      { "namedComponents": "function-declaration", "unnamedComponents": "arrow-function" }
+    ], // forwardRef callbacks are arrows.
+    "typescript/explicit-member-accessibility": ["error", { "accessibility": "no-public" }], // Public is the default; private is spelled out.
+    "eslint/max-params": ["error", { "max": 5 }], // Geometry helpers take a point, a size and a position, unboxed in the frame loop.
+    "eslint/no-console": ["error", { "allow": ["warn", "error"] }], // Fallbacks warn once (no WebGL); nothing logs chatter.
+    "import/max-dependencies": ["error", { "max": 15 }], // A page component composes many parts.
+    "eslint/no-void": ["error", { "allowAsStatement": true }], // `void promise` marks a promise as deliberately not awaited.
+    "eslint/no-underscore-dangle": ["error", { "allow": ["__jelly"] }], // The devtools tuning handle, window.__jelly.
+
+    // Off: they contradict each other or a project decision.
+    "import/no-named-export": "off", // Named exports everywhere Next.js allows them.
+    "import/prefer-default-export": "off",
+    "import/group-exports": "off",
+    "import/exports-last": "off",
+    "eslint/sort-keys": "off", // Objects group keys by meaning (physics params, theme tokens).
+    "eslint/sort-imports": "off", // `bun fmt` sorts imports; this rule would fight it.
+    "bun/format": "off", // `bun fmt --check` reports formatting; this would report it twice.
+
+    // Off: they ban ES2018-2020 syntax for old runtimes. Next.js compiles for its own targets.
+    "oxc/no-async-await": "off",
+    "oxc/no-optional-chaining": "off",
+    "oxc/no-rest-spread-properties": "off",
+
+    // Off: wrong for this stack.
+    "react/react-in-jsx-scope": "off", // The react-jsx transform needs no React import.
+    "eslint/no-undef": "off", // TypeScript checks undefined names, with types.
+    "unicorn/no-null": "off", // React's API is built on null: refs, rendering nothing.
+    "eslint/no-ternary": "off", // Bans the only expression-level conditional, which JSX needs.
+    "eslint/no-undefined": "off", // Optional props and lookups are typed with undefined.
+    "typescript/prefer-readonly-parameter-types": "off", // React and DOM types aren't deeply readonly, so no prop type can pass.
+    "react/forbid-component-props": "off", // className and style are part of every component's API.
+    "react/jsx-no-literals": "off", // A portfolio's copy is its JSX; there's no i18n layer to move it to.
+    "unicorn/prefer-global-this": "off", // The site's cross-component API is declared on Window, which globalThis doesn't carry.
+    "typescript/explicit-function-return-type": "off", // Components and handlers return inferred JSX and void; `bun check` types every call.
+    "typescript/explicit-module-boundary-types": "off", // Same: inferred, and checked where used.
+    "typescript/consistent-return": "off", // An effect returns a cleanup only once it has set something up; the alternative, `return undefined`, breaks unicorn/no-useless-undefined.
+
+    // Off: animation and physics code. Spring constants, GSAP timings and
+    // shader maths are read as numbers next to what they tune; naming each one
+    // would hide them. Short names (x, y, k, dt) are the maths' own notation, and
+    // the frame loop and GSAP timelines are long by nature, not by sprawl.
+    "eslint/no-magic-numbers": "off",
+    "eslint/id-length": "off",
+    "eslint/no-inline-comments": "off", // Units sit beside the number they describe: `const ROUND = 10; // px`.
+    "eslint/max-statements": "off",
+    "eslint/max-lines-per-function": "off",
+    "eslint/max-lines": "off",
+    "eslint/no-plusplus": "off", // `i++` in the physics loops is the clearest form.
+
+    // Off: react-perf flags new objects and functions passed as props, which
+    // only matters for memoized children. No component here is memoized.
+    "react-perf/jsx-no-new-object-as-prop": "off",
+    "react-perf/jsx-no-new-function-as-prop": "off",
+    "react-perf/jsx-no-new-array-as-prop": "off",
+    "react-perf/jsx-no-jsx-as-prop": "off"
+  },
+  "overrides": [
+    {
+      "files": ["**/*.test.ts", "**/*.test.tsx"],
+      "rules": {
+        "vitest/require-top-level-describe": "off",
+        "import/no-nodejs-modules": "off" // Tests read public/ from disk.
+      }
+    },
+    {
+      // Next.js requires default exports for pages, layouts and its config files.
+      "files": ["src/app/**", "*.config.ts", "*.config.mjs"],
+      "rules": {
+        "import/no-default-export": "off",
+        "react/only-export-components": "off",
+        // next/font loaders are functions named after the font.
+        "eslint/new-cap": ["error", { "capIsNewExceptionPattern": "^[A-Z][A-Za-z]*(_[A-Z][A-Za-z]*)+$" }]
+      }
+    },
+    {
+      // One-off Node CLIs: they print, read files and run top to bottom.
+      "files": ["scripts/**"],
+      "rules": {
+        "unicorn/filename-case": ["error", { "case": "kebabCase" }], // Commands are kebab-case.
+        "eslint/no-console": "off",
+        "import/no-nodejs-modules": "off",
+        "node/no-sync": "off",
+        "node/no-process-env": "off",
+        "node/no-top-level-await": "off",
+        "eslint/no-await-in-loop": "off"
+      }
+    }
+  ],
+  "ignorePatterns": ["**/.next/**", "**/next-env.d.ts", "plans/**", ".claude/**"]
+}

@@ -1,12 +1,13 @@
 'use client';
 
-import { forwardRef, useRef, useEffect } from 'react';
-import gsap from 'gsap';
+import { gsap } from 'gsap';
+import { forwardRef, useEffect, useRef } from 'react';
+
 import { ProjectCard } from '@/components/ui/ProjectCard';
 import { getFeaturedProjects } from '@/data/projects';
 
-// Temporary flag to show "Coming Soon" state
-const SHOW_COMING_SOON = false;
+// With nothing to feature yet, show the animated "Coming Soon" state instead.
+const SHOW_COMING_SOON = getFeaturedProjects().length === 0;
 
 export const Projects = forwardRef<HTMLElement>((props, ref) => {
   const gridRef = useRef<HTMLDivElement>(null);
@@ -49,7 +50,7 @@ export const Projects = forwardRef<HTMLElement>((props, ref) => {
           duration: 0.5,
           ease: 'power2.out',
         },
-        '-=0.4'
+        '-=0.4',
       );
 
       // Animate sparkles
@@ -63,11 +64,11 @@ export const Projects = forwardRef<HTMLElement>((props, ref) => {
           stagger: 0.05,
           ease: 'back.out(3)',
         },
-        '-=0.4'
+        '-=0.4',
       );
 
       // Continuous twinkling for sparkles
-      sparkles.forEach((sparkle, i) => {
+      for (const [i, sparkle] of [...sparkles].entries()) {
         gsap.to(sparkle, {
           opacity: 0.3,
           scale: 0.5,
@@ -77,16 +78,20 @@ export const Projects = forwardRef<HTMLElement>((props, ref) => {
           ease: 'power1.inOut',
           delay: tl.duration() + i * 0.15,
         });
-      });
+      }
 
       return;
     }
 
     // Regular projects animation (for when SHOW_COMING_SOON is false)
-    if (!gridRef.current || hasAnimated.current) return;
+    if (!gridRef.current || hasAnimated.current) {
+      return;
+    }
 
     const cards = gridRef.current.querySelectorAll('.project-card');
-    if (cards.length === 0) return;
+    if (cards.length === 0) {
+      return;
+    }
 
     hasAnimated.current = true;
 
@@ -108,10 +113,7 @@ export const Projects = forwardRef<HTMLElement>((props, ref) => {
   const featuredProjects = getFeaturedProjects();
 
   return (
-    <section
-      ref={ref}
-      className="absolute inset-0 flex flex-col items-center justify-start p-4 md:p-6 overflow-y-auto"
-    >
+    <section ref={ref} className="absolute inset-0 flex flex-col items-center justify-start p-4 md:p-6 overflow-y-auto">
       <div className="w-full max-w-6xl mx-auto py-8 md:py-12">
         <h2
           ref={headingRef}
@@ -133,10 +135,22 @@ export const Projects = forwardRef<HTMLElement>((props, ref) => {
               <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" fill="rgba(255,255,255,0.5)" />
             </svg>
             <svg className="sparkle absolute bottom-16 left-1/3" width="20" height="20" viewBox="0 0 24 24" fill="none">
-              <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" fill="rgba(255,255,255,0.55)" />
+              <path
+                d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z"
+                fill="rgba(255,255,255,0.55)"
+              />
             </svg>
-            <svg className="sparkle absolute -bottom-4 right-1/4" width="14" height="14" viewBox="0 0 24 24" fill="none">
-              <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" fill="rgba(255,255,255,0.45)" />
+            <svg
+              className="sparkle absolute -bottom-4 right-1/4"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+            >
+              <path
+                d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z"
+                fill="rgba(255,255,255,0.45)"
+              />
             </svg>
 
             {/* Main content */}
@@ -150,22 +164,11 @@ export const Projects = forwardRef<HTMLElement>((props, ref) => {
             </div>
           </div>
         ) : (
-          <>
-            <div
-              ref={gridRef}
-              className="section-content flex flex-col gap-5 md:gap-6 max-w-2xl mx-auto"
-            >
-              {featuredProjects.map((project, index) => (
-                <ProjectCard key={project.id} project={project} index={index} />
-              ))}
-            </div>
-
-            {featuredProjects.length === 0 && (
-              <p className="text-center text-white/60 text-lg">
-                Projects coming soon.
-              </p>
-            )}
-          </>
+          <div ref={gridRef} className="section-content flex flex-col gap-5 md:gap-6 max-w-2xl mx-auto">
+            {featuredProjects.map((project, index) => (
+              <ProjectCard key={project.id} project={project} index={index} />
+            ))}
+          </div>
         )}
       </div>
     </section>

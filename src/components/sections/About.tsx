@@ -1,7 +1,8 @@
 'use client';
 
-import { forwardRef, useRef, useEffect } from 'react';
-import gsap from 'gsap';
+import { gsap } from 'gsap';
+import { forwardRef, useEffect, useRef } from 'react';
+
 import { GlassCard } from '@/components/ui/GlassCard';
 
 interface TimelineItem {
@@ -58,10 +59,7 @@ const skills = [
   'Web Accessibility',
 ];
 
-const currently = [
-  'Rebuilding this site in the open',
-  'Getting married in San Francisco, September 2027',
-];
+const currently = ['Rebuilding this site in the open', 'Getting married in San Francisco, September 2027'];
 
 export const About = forwardRef<HTMLElement>((props, ref) => {
   const skillsRef = useRef<HTMLDivElement>(null);
@@ -70,7 +68,9 @@ export const About = forwardRef<HTMLElement>((props, ref) => {
   const hasAnimated = useRef(false);
 
   useEffect(() => {
-    if (hasAnimated.current) return;
+    if (hasAnimated.current) {
+      return;
+    }
 
     const skillTags = skillsRef.current?.querySelectorAll('.skill-tag');
     const timelineItems = timelineRef.current?.querySelectorAll('.timeline-item');
@@ -117,10 +117,7 @@ export const About = forwardRef<HTMLElement>((props, ref) => {
   }, []);
 
   return (
-    <section
-      ref={ref}
-      className="absolute inset-0 flex flex-col items-center justify-start p-4 md:p-6 overflow-y-auto"
-    >
+    <section ref={ref} className="absolute inset-0 flex flex-col items-center justify-start p-4 md:p-6 overflow-y-auto">
       <div className="max-w-5xl w-full py-8 md:py-12 space-y-8">
         {/* Bio Section */}
         <GlassCard className="p-5 sm:p-8 md:p-12" variant="default">
@@ -129,16 +126,15 @@ export const About = forwardRef<HTMLElement>((props, ref) => {
           </h2>
           <div className="section-content space-y-4 text-base sm:text-lg text-white/80">
             <p>
-              Hey, I&apos;m Andrew, a senior frontend engineer at Circle in San Francisco. I build
-              interfaces for a living, and these days that means directing a small army of coding
-              agents.
+              Hey, I&apos;m Andrew, a senior frontend engineer at Circle in San Francisco. I build interfaces for a
+              living, and these days that means directing a small army of coding agents.
             </p>
             <p>
-              Outside of work I just wrapped up months of training to run my first marathon, the
-              California International Marathon in December. Glad I did it, happy to be done, and
-              shifting that energy elsewhere. I&apos;m getting married in San Francisco in September
-              2027, and I live here with my fiancee Hannah and our cat Ginger. Not looking for a
-              new role, but I&apos;m always up for interesting ideas, and coffee if you&apos;re in SF.
+              Outside of work I just wrapped up months of training to run my first marathon, the California
+              International Marathon in December. Glad I did it, happy to be done, and shifting that energy elsewhere.
+              I&apos;m getting married in San Francisco in September 2027, and I live here with my fiancee Hannah and
+              our cat Ginger. Not looking for a new role, but I&apos;m always up for interesting ideas, and coffee if
+              you&apos;re in SF.
             </p>
           </div>
         </GlassCard>
@@ -192,12 +188,15 @@ export const About = forwardRef<HTMLElement>((props, ref) => {
             Experience & Education
           </h3>
           <div ref={timelineRef} className="section-content space-y-6">
-            {timeline.map((item, index) => (
+            {timeline.map((item) => (
               <div
-                key={index}
+                key={`${item.title} ${item.period}`}
                 className="timeline-item relative pl-8 pb-6 border-l-2 border-white/20 last:pb-0"
               >
-                <div className="absolute -left-[9px] top-0 w-4 h-4 rounded-full border-2 border-white/40 shadow-lg" style={{ backgroundColor: 'var(--accent)' }} />
+                <div
+                  className="absolute -left-[9px] top-0 w-4 h-4 rounded-full border-2 border-white/40 shadow-lg"
+                  style={{ backgroundColor: 'var(--accent)' }}
+                />
                 <div className="space-y-1">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4">
                     <h4 className="text-lg sm:text-xl font-medium text-white">{item.title}</h4>

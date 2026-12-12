@@ -19,16 +19,16 @@ const JOBS = [
   {
     input: 'public/clouds.jpeg',
     output: 'public/clouds-dither.webp',
-    dark: [14, 122, 192], // deepest sky blue
-    light: [242, 247, 251], // cloud white
-    gamma: 1.0,
+    dark: [14, 122, 192], // Deepest sky blue
+    light: [242, 247, 251], // Cloud white
+    gamma: 1,
   },
   {
     input: 'public/clouds-nighttime.png',
     output: 'public/clouds-nighttime-dither.webp',
-    dark: [3, 8, 22], // night navy
-    light: [226, 232, 242], // moonlit white
-    gamma: 1.35, // keep the night sky mostly dark so stars read
+    dark: [3, 8, 22], // Night navy
+    light: [226, 232, 242], // Moonlit white
+    gamma: 1.35, // Keep the night sky mostly dark so stars read
   },
 ];
 
@@ -67,7 +67,7 @@ for (const job of JOBS) {
     for (let x = 0; x < info.width; x++) {
       const i = (y * info.width + x) * 3;
       let t = (lum(data[i], data[i + 1], data[i + 2]) - lo) / (hi - lo);
-      t = Math.pow(Math.min(1, Math.max(0, t)), job.gamma);
+      t = Math.min(1, Math.max(0, t)) ** job.gamma;
       const threshold = (BAYER_8[y % 8][x % 8] + 0.5) / 64;
       const dot = t - scan > threshold ? job.light : job.dark;
 

@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { projects, getProjectBySlug } from '@/data/projects';
+
 import { ProjectDetail } from '@/components/sections/ProjectDetail';
+import { getProjectBySlug, projects } from '@/data/projects';
 
 export const dynamicParams = false;
 
@@ -12,7 +13,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<'/projects/[slug]'>): Promise<Metadata> {
   const { slug } = await params;
   const project = getProjectBySlug(slug);
-  if (!project) return {};
+  if (!project) {
+    return {};
+  }
   return {
     title: `${project.title} · Andrew Garrison`,
     description: project.overview,
@@ -22,6 +25,8 @@ export async function generateMetadata({ params }: PageProps<'/projects/[slug]'>
 export default async function ProjectPage({ params }: PageProps<'/projects/[slug]'>) {
   const { slug } = await params;
   const project = getProjectBySlug(slug);
-  if (!project) notFound();
+  if (!project) {
+    notFound();
+  }
   return <ProjectDetail project={project} />;
 }

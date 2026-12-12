@@ -12,7 +12,7 @@ export function ProjectStatus({ project }: { project: Project }) {
         <span className="w-1.5 h-1.5 rounded-full bg-emerald-300" aria-hidden="true" />
       )}
       {labels[project.status]}
-      {project.statusNote && <span className="text-white/50">· {project.statusNote}</span>}
+      {project.statusNote !== undefined && <span className="text-white/50">· {project.statusNote}</span>}
     </span>
   );
 }

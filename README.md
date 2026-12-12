@@ -5,14 +5,13 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 First, run the development server:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
+bun install
 bun dev
 ```
+
+Bun is pinned to an exact canary in `package.json` (`packageManager`), since `bun lint` only exists in canary builds. Git hooks run through [hk](https://hk.jdx.dev): `brew install hk pkl`, then `bun install` sets them up.
+
+`bun run verify` runs what CI's Checks job runs: format, lint, type check and unit tests.
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 

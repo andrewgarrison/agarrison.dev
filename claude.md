@@ -105,15 +105,31 @@ CSS variable-based design system:
 ## Development
 
 ### Commands
+Bun is the package manager, script runner, linter, formatter, type checker and test runner. `package.json`'s `packageManager` pins an exact Bun canary, because `bun lint` only exists in canary builds; stable Bun 1.4.5 has no built-in linter, so its `bun lint` loops on the lint script. Install the same version with `npm i -g bun@<that version>`.
+
 ```bash
-npm run dev    # Start dev server (localhost:3000)
-npm run build  # Production build
-npm run start  # Start production server
-npm run lint   # Run ESLint
+bun install        # Install dependencies (bun.lock), generate route types, install git hooks
+bun dev            # Start dev server (localhost:3000)
+bun run build      # Production build
+bun run lint       # Lint, type-aware (.oxlintrc.json: every category on; each rule turned off says why)
+bun run lint:fix   # Lint and apply fixes
+bun run fmt        # Format (bunfig.toml [fmt])
+bun run check      # Type check (next typegen, then bun check on TypeScript 7)
+bun test           # Unit tests (*.test.ts, bun:test; isolated modules, random order)
+bun run verify     # Everything CI's Checks job runs
 ```
+
+Type-aware lint and the type check read Next's generated route types (`PageProps`), so `next typegen` runs on install, in `check` and `verify`, and first in CI.
+
+### Git hooks
+`hk.pkl` (hk, `brew install hk pkl`), installed by `bun install`. Pre-commit formats and lints the staged files and fixes what it can; pre-push runs `bun run verify`. Paths the linter ignores are excluded from the hooks: `bun lint` lints nothing when one of its files is ignored.
+
+### CI
+`.github/workflows/ci.yml`, on every PR and push to main: a Checks job (format, lint, types, unit tests, each running even if an earlier one fails) and a Build job, in parallel. Each job has a one-minute budget and each step a `timeout` budget; a check that outgrows its budget is a bug to fix. The Bun canary and node_modules are cached (`.github/actions/setup`), keyed on the version and `bun.lock`. No E2E tests.
 
 ### Important Conventions
 - All animations use GSAP, not CSS keyframes
+- Named exports everywhere except where Next.js requires a default (pages, layouts, config)
 - Section refs exposed globally via `window.navigateToSection` and `window.setParallaxSection`
 - Components use `forwardRef` for GSAP animation targets
 - Sound files stored in `/public/audio/`

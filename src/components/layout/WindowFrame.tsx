@@ -1,4 +1,5 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
+
 import { ParallaxBackground } from './ParallaxBackground';
 
 interface WindowFrameProps {
@@ -10,9 +11,7 @@ export function WindowFrame({ children }: WindowFrameProps) {
     <div className="fixed inset-0 p-2 md:p-3 overflow-hidden box-border">
       <div className="window-frame rounded-[var(--radius-xl)] overflow-hidden h-full">
         <ParallaxBackground />
-        <div className="relative z-10 h-full">
-          {children}
-        </div>
+        <div className="relative z-10 h-full">{children}</div>
       </div>
     </div>
   );

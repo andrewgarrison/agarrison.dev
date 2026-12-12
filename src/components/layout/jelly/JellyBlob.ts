@@ -22,7 +22,7 @@ export interface Pill {
 type RGBA = [number, number, number, number];
 
 export interface JellyPalette {
-  tintTop: RGBA; // straight alpha, 0..1
+  tintTop: RGBA; // Straight alpha, 0..1
   tintBottom: RGBA;
   specular: number;
   rim: number;
@@ -52,20 +52,25 @@ export const JELLY_PALETTES: Record<'light' | 'dark', JellyPalette> = {
   },
 };
 
-const N = 56; // particles around the ring
-const ROUND = 10; // px; the ring is the pill inset by this much, then re-rounded
-const STEP = 1 / 240; // fixed physics step (s)
+const N = 56; // Particles around the ring
+const ROUND = 10; // Px; the ring is the pill inset by this much, then re-rounded
+const STEP = 1 / 240; // Fixed physics step (s)
 const MAX_FRAME = 1 / 20;
 
 // Tunables. Exposed on the instance so they can be tweaked live from devtools.
 export const DEFAULT_PARAMS = {
   // End springs: stiffness k, damping ratio z.
-  leadK: 420, leadZ: 0.68,
-  trailK: 230, trailZ: 0.7, trailDelay: 0.055,
-  settleK: 380, settleZ: 0.62,
-  pressK: 520, pressZ: 0.5,
-  pressReach: 0.24, // how far the leading end reaches toward the target while pressed
-  pressMaxReach: 30, // px cap on that reach
+  leadK: 420,
+  leadZ: 0.68,
+  trailK: 230,
+  trailZ: 0.7,
+  trailDelay: 0.055,
+  settleK: 380,
+  settleZ: 0.62,
+  pressK: 520,
+  pressZ: 0.5,
+  pressReach: 0.24, // How far the leading end reaches toward the target while pressed
+  pressMaxReach: 30, // Px cap on that reach
   // Jelly can't stretch forever: past maxStretch × its width, the back end is
   // pulled along (and the front dragged back a little).
   maxStretch: 1.6,
@@ -75,16 +80,20 @@ export const DEFAULT_PARAMS = {
   wallK: 5000,
   wallZ: 0.9,
   // Surface particles.
-  surfK: 650, surfZ: 0.09, // wobble spring (low damping = jiggly)
-  inertia: 0.05, // share of the goal's acceleration the surface feels
-  slosh: 0.045, // jelly piles up at the back when accelerating
-  pressure: 900, // keeps the area, turning a squashed end into a bulge
-  smooth: 2200, // couples neighbours so ripples travel
+  surfK: 650,
+  surfZ: 0.09, // Wobble spring (low damping = jiggly)
+  inertia: 0.05, // Share of the goal's acceleration the surface feels
+  slosh: 0.045, // Jelly piles up at the back when accelerating
+  pressure: 900, // Keeps the area, turning a squashed end into a bulge
+  smooth: 2200, // Couples neighbours so ripples travel
   maxDisp: 9,
   // Volume: thin when stretched, fat when squashed.
   volumeExp: 0.4,
   // Squish when pressing the active item.
-  pokeK: 700, pokeZ: 0.28, pokeWiden: 3.5, pokeFlatten: 0.13,
+  pokeK: 700,
+  pokeZ: 0.28,
+  pokeWiden: 3.5,
+  pokeFlatten: 0.13,
   // Idle life.
   breathe: 0.5,
   hoverReach: 3,
@@ -99,7 +108,7 @@ interface Spring {
   goal: number;
   k: number;
   c: number;
-  wait: number; // seconds before it starts moving
+  wait: number; // Seconds before it starts moving
 }
 
 const damping = (k: number, z: number) => 2 * z * Math.sqrt(k);
@@ -198,10 +207,13 @@ void main() {
 }`;
 
 function compile(gl: WebGL2RenderingContext, type: number, src: string) {
-  const sh = gl.createShader(type)!;
+  const sh = gl.createShader(type);
+  if (!sh) {
+    throw new Error('Jelly shader could not be created');
+  }
   gl.shaderSource(sh, src);
   gl.compileShader(sh);
-  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+  if (gl.getShaderParameter(sh, gl.COMPILE_STATUS) !== true) {
     const log = gl.getShaderInfoLog(sh);
     gl.deleteShader(sh);
     throw new Error(`Jelly shader failed: ${log}`);
@@ -210,18 +222,24 @@ function compile(gl: WebGL2RenderingContext, type: number, src: string) {
 }
 
 // Point on a stadium (pill) at arc-length fraction u, clockwise from top centre.
+const isStill = (s: Spring) => Math.abs(s.v) < 0.01 && Math.abs(s.goal - s.x) < 0.01;
+
 function stadiumPoint(cx: number, cy: number, half: number, r: number, u: number) {
   const straight = half * 2;
   const perim = 2 * straight + 2 * Math.PI * r;
   let s = (((u % 1) + 1) % 1) * perim;
-  if (s < half) return { x: cx + s, y: cy - r, nx: 0, ny: -1 };
+  if (s < half) {
+    return { x: cx + s, y: cy - r, nx: 0, ny: -1 };
+  }
   s -= half;
   if (s < Math.PI * r) {
     const a = -Math.PI / 2 + s / r;
     return { x: cx + half + r * Math.cos(a), y: cy + r * Math.sin(a), nx: Math.cos(a), ny: Math.sin(a) };
   }
   s -= Math.PI * r;
-  if (s < straight) return { x: cx + half - s, y: cy + r, nx: 0, ny: 1 };
+  if (s < straight) {
+    return { x: cx + half - s, y: cy + r, nx: 0, ny: 1 };
+  }
   s -= straight;
   if (s < Math.PI * r) {
     const a = Math.PI / 2 + s / r;
@@ -234,42 +252,42 @@ function stadiumPoint(cx: number, cy: number, half: number, r: number, u: number
 export class JellyBlob {
   params: Params = { ...DEFAULT_PARAMS };
 
-  private canvas: HTMLCanvasElement;
+  private readonly canvas: HTMLCanvasElement;
   private gl: WebGL2RenderingContext | null = null;
   private ctx2d: CanvasRenderingContext2D | null = null;
   private program: WebGLProgram | null = null;
   private uniforms: Record<string, WebGLUniformLocation | null> = {};
 
   private palette: JellyPalette = JELLY_PALETTES.light;
-  private reducedMotion = false;
+  private readonly reducedMotion: boolean = false;
 
   // Layout
-  private origin = { x: 0, y: 0 }; // canvas top-left in container space
+  private origin = { x: 0, y: 0 }; // Canvas top-left in container space
   private cssW = 0;
   private cssH = 0;
   private dpr = 1;
 
   // Shape state
-  private left: Spring = { x: 0, v: 0, goal: 0, k: 0, c: 0, wait: 0 };
-  private right: Spring = { x: 0, v: 0, goal: 0, k: 0, c: 0, wait: 0 };
-  private poke: Spring = { x: 0, v: 0, goal: 0, k: 0, c: 0, wait: 0 };
+  private readonly left: Spring = { x: 0, v: 0, goal: 0, k: 0, c: 0, wait: 0 };
+  private readonly right: Spring = { x: 0, v: 0, goal: 0, k: 0, c: 0, wait: 0 };
+  private readonly poke: Spring = { x: 0, v: 0, goal: 0, k: 0, c: 0, wait: 0 };
   private cy = 0;
   private height = 0;
   private restWidth = 0;
-  private dir = 1; // direction of the current move
+  private dir = 1; // Direction of the current move
   private bounds: [number, number] = [-Infinity, Infinity];
-  private home: Pill | null = null; // where the blob lives when idle
+  private home: Pill | null = null; // Where the blob lives when idle
 
   // Surface particles: displacement from the goal shape.
   private dx = new Float32Array(N);
   private dy = new Float32Array(N);
-  private vx = new Float32Array(N);
-  private vy = new Float32Array(N);
+  private readonly vx = new Float32Array(N);
+  private readonly vy = new Float32Array(N);
   private gx = new Float32Array(N);
   private gy = new Float32Array(N);
-  private gnx = new Float32Array(N);
-  private gny = new Float32Array(N);
-  private gvx = new Float32Array(N); // goal velocity, for its acceleration
+  private readonly gnx = new Float32Array(N);
+  private readonly gny = new Float32Array(N);
+  private gvx = new Float32Array(N); // Goal velocity, for its acceleration
   private gvy = new Float32Array(N);
   private hasGoal = false;
   private pts = new Float32Array(N * 2);
@@ -285,8 +303,8 @@ export class JellyBlob {
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
-    this.reducedMotion =
-      typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Only built in the browser (from an effect), so matchMedia is there.
+    this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.initGL();
     this.setSpring(this.left, this.params.settleK, this.params.settleZ);
     this.setSpring(this.right, this.params.settleK, this.params.settleZ);
@@ -304,30 +322,43 @@ export class JellyBlob {
       return;
     }
     try {
-      const prog = gl.createProgram()!;
+      const prog = gl.createProgram();
       gl.attachShader(prog, compile(gl, gl.VERTEX_SHADER, VERT));
       gl.attachShader(prog, compile(gl, gl.FRAGMENT_SHADER, FRAG));
       gl.linkProgram(prog);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) ?? 'link');
+      if (gl.getProgramParameter(prog, gl.LINK_STATUS) !== true) {
+        throw new Error(gl.getProgramInfoLog(prog) ?? 'link');
+      }
       this.gl = gl;
       this.program = prog;
-      for (const name of ['uPts', 'uOrigin', 'uDpr', 'uHeight', 'uRound', 'uYRange', 'uTintTop', 'uTintBottom', 'uFx', 'uShadow']) {
+      for (const name of [
+        'uPts',
+        'uOrigin',
+        'uDpr',
+        'uHeight',
+        'uRound',
+        'uYRange',
+        'uTintTop',
+        'uTintBottom',
+        'uFx',
+        'uShadow',
+      ]) {
         this.uniforms[name] = gl.getUniformLocation(prog, name);
       }
       gl.bindVertexArray(gl.createVertexArray());
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    } catch (err) {
-      console.warn(err);
+    } catch (error) {
+      console.warn(error);
       this.gl = null;
       this.ctx2d = this.canvas.getContext('2d');
     }
   }
 
   private setSpring(s: Spring, k: number, z: number) {
-    if (this.reducedMotion) z = Math.max(z, 1);
+    // Reduced motion: critically damped at least, so nothing overshoots.
     s.k = k;
-    s.c = damping(k, z);
+    s.c = damping(k, this.reducedMotion ? Math.max(z, 1) : z);
   }
 
   setPalette(p: JellyPalette) {
@@ -360,8 +391,10 @@ export class JellyBlob {
       s.v = 0;
       s.wait = 0;
     }
-    this.left.x = this.left.goal = pill.left;
-    this.right.x = this.right.goal = pill.right;
+    this.left.x = pill.left;
+    this.left.goal = pill.left;
+    this.right.x = pill.right;
+    this.right.goal = pill.right;
     this.cy = (pill.top + pill.bottom) / 2;
     this.height = pill.bottom - pill.top;
     this.restWidth = pill.right - pill.left;
@@ -375,7 +408,9 @@ export class JellyBlob {
 
   // Finger down on another item: the leading end tugs toward it.
   pressToward(target: Pill) {
-    if (!this.home) return;
+    if (!this.home) {
+      return;
+    }
     const p = this.params;
     const dir = Math.sign(target.left - this.home.left) || 1;
     this.dir = dir;
@@ -404,13 +439,16 @@ export class JellyBlob {
   release(target: Pill | null) {
     const p = this.params;
     this.poke.goal = 0;
-    if (!this.home) return;
+    if (!this.home) {
+      return;
+    }
     if (!target) {
       this.setSpring(this.left, p.settleK, p.settleZ);
       this.setSpring(this.right, p.settleK, p.settleZ);
       this.left.goal = this.home.left;
       this.right.goal = this.home.right;
-      this.left.wait = this.right.wait = 0;
+      this.left.wait = 0;
+      this.right.wait = 0;
       this.start();
       return;
     }
@@ -439,32 +477,39 @@ export class JellyBlob {
   }
 
   private start() {
-    if (this.raf || !this.visible) return;
+    if (this.raf || !this.visible) {
+      return;
+    }
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.frame);
   }
 
   setVisible(v: boolean) {
     this.visible = v;
-    if (v) this.start();
-    else if (this.raf) {
+    if (v) {
+      this.start();
+    } else if (this.raf) {
       cancelAnimationFrame(this.raf);
       this.raf = 0;
     }
   }
 
   destroy() {
-    if (this.raf) cancelAnimationFrame(this.raf);
+    if (this.raf) {
+      cancelAnimationFrame(this.raf);
+    }
     this.raf = 0;
     // Free the program, but keep the context alive. A canvas hands back the
     // same context forever, so losing it here would leave the next JellyBlob
     // on this canvas (React Strict Mode's remount, or Fast Refresh) with a
     // dead WebGL context and no 2D fallback, and Chromium paints a sad face.
-    if (this.gl && this.program) this.gl.deleteProgram(this.program);
+    if (this.gl && this.program) {
+      this.gl.deleteProgram(this.program);
+    }
     this.program = null;
   }
 
-  private frame = (now: number) => {
+  private readonly frame = (now: number) => {
     this.raf = 0;
     const elapsed = Math.min((now - this.last) / 1000, MAX_FRAME);
     this.last = now;
@@ -481,8 +526,7 @@ export class JellyBlob {
   };
 
   private isSettled() {
-    const still = (s: Spring) => Math.abs(s.v) < 0.01 && Math.abs(s.goal - s.x) < 0.01;
-    return still(this.left) && still(this.right) && still(this.poke);
+    return isStill(this.left) && isStill(this.right) && isStill(this.poke);
   }
 
   private computeGoal(out: { x: Float32Array; y: Float32Array; nx: Float32Array; ny: Float32Array }) {
@@ -497,13 +541,13 @@ export class JellyBlob {
     }
     const width = r - l;
     // Keep the volume roughly constant: thinner when long, fatter when short.
-    const vol = this.reducedMotion ? 1 : Math.pow(this.restWidth / width, p.volumeExp);
+    const vol = this.reducedMotion ? 1 : (this.restWidth / width) ** p.volumeExp;
     const h = this.height * Math.min(1.14, Math.max(0.76, vol)) * (1 - poke * p.pokeFlatten);
 
     const rad = Math.max(1, h / 2 - ROUND);
     const half = Math.max(0, (width - 2 * ROUND) / 2 - rad);
     const cx = (l + r) / 2;
-    const cy = this.cy;
+    const { cy } = this;
     const breathe = this.reducedMotion ? 0 : p.breathe;
     const t = this.time;
     const pt = this.pointer;
@@ -511,8 +555,8 @@ export class JellyBlob {
     for (let i = 0; i < N; i++) {
       const u = i / N;
       const s = stadiumPoint(cx, cy, half, rad, u);
-      let x = s.x;
-      let y = s.y;
+      let { x } = s;
+      let { y } = s;
       // Idle: two slow waves travelling round the surface.
       const b = breathe * (0.6 * Math.sin(t * 1.7 + u * Math.PI * 4) + 0.4 * Math.sin(t * 2.6 - u * Math.PI * 6 + 1.3));
       x += s.nx * b;
@@ -536,7 +580,12 @@ export class JellyBlob {
     return { cx, halfW: width / 2 };
   }
 
-  private scratch = { x: new Float32Array(N), y: new Float32Array(N), nx: new Float32Array(N), ny: new Float32Array(N) };
+  private readonly scratch = {
+    x: new Float32Array(N),
+    y: new Float32Array(N),
+    nx: new Float32Array(N),
+    ny: new Float32Array(N),
+  };
 
   private step(dt: number) {
     const p = this.params;
@@ -554,8 +603,12 @@ export class JellyBlob {
     }
     const wallC = damping(p.wallK, p.wallZ);
     const [minX, maxX] = this.bounds;
-    if (this.left.x < minX) this.left.v += (p.wallK * (minX - this.left.x) - wallC * Math.min(this.left.v, 0)) * dt;
-    if (this.right.x > maxX) this.right.v -= (p.wallK * (this.right.x - maxX) + wallC * Math.max(this.right.v, 0)) * dt;
+    if (this.left.x < minX) {
+      this.left.v += (p.wallK * (minX - this.left.x) - wallC * Math.min(this.left.v, 0)) * dt;
+    }
+    if (this.right.x > maxX) {
+      this.right.v -= (p.wallK * (this.right.x - maxX) + wallC * Math.max(this.right.v, 0)) * dt;
+    }
     this.restWidth += (this.home ? this.home.right - this.home.left - this.restWidth : 0) * Math.min(1, dt * 10);
     const hoverGoal = this.pointer && !this.reducedMotion ? 1 : 0;
     this.hover += (hoverGoal - this.hover) * Math.min(1, dt * 8);
@@ -572,14 +625,16 @@ export class JellyBlob {
     let goalArea = 0;
     let perim = 0;
     for (let i = 0, j = N - 1; i < N; j = i, i++) {
-      const xi = g.x[i] + this.dx[i], yi = g.y[i] + this.dy[i];
-      const xj = g.x[j] + this.dx[j], yj = g.y[j] + this.dy[j];
+      const xi = g.x[i] + this.dx[i];
+      const yi = g.y[i] + this.dy[i];
+      const xj = g.x[j] + this.dx[j];
+      const yj = g.y[j] + this.dy[j];
       area += xj * yi - xi * yj;
       goalArea += g.x[j] * g.y[i] - g.x[i] * g.y[j];
       perim += Math.hypot(xi - xj, yi - yj);
     }
     // Ring runs clockwise on screen (y down), so the shoelace sum is positive.
-    const pressure = motion * p.pressure * ((goalArea - area) * 0.5) / Math.max(perim, 1);
+    const pressure = (motion * p.pressure * ((goalArea - area) * 0.5)) / Math.max(perim, 1);
 
     for (let i = 0; i < N; i++) {
       // Goal velocity and acceleration (finite differences over the fixed step).
@@ -635,10 +690,12 @@ export class JellyBlob {
   }
 
   private render() {
-    if (!this.hasGoal) return;
+    if (!this.hasGoal) {
+      return;
+    }
     const pal = this.palette;
     if (this.gl && this.program) {
-      const gl = this.gl;
+      const { gl } = this;
       const u = this.uniforms;
       gl.viewport(0, 0, this.canvas.width, this.canvas.height);
       gl.clearColor(0, 0, 0, 0);
@@ -658,20 +715,27 @@ export class JellyBlob {
       return;
     }
     const ctx = this.ctx2d;
-    if (!ctx) return;
+    if (!ctx) {
+      return;
+    }
     ctx.setTransform(this.dpr, 0, 0, this.dpr, -this.origin.x * this.dpr, -this.origin.y * this.dpr);
     ctx.clearRect(this.origin.x, this.origin.y, this.cssW, this.cssH);
     ctx.beginPath();
     for (let i = 0; i < N; i++) {
       const x = this.pts[i * 2];
       const y = this.pts[i * 2 + 1];
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+      if (i === 0) {
+        ctx.moveTo(x, y);
+      } else {
+        ctx.lineTo(x, y);
+      }
     }
     ctx.closePath();
     // Fill and stroke overlap, so draw opaque and apply the alpha to the canvas.
     const [r, g, b, a] = pal.tintTop;
-    ctx.fillStyle = ctx.strokeStyle = `rgb(${r * 255}, ${g * 255}, ${b * 255})`;
+    const color = `rgb(${r * 255}, ${g * 255}, ${b * 255})`;
+    ctx.fillStyle = color;
+    ctx.strokeStyle = color;
     this.canvas.style.opacity = String(a);
     ctx.lineJoin = 'round';
     ctx.lineWidth = ROUND * 2;

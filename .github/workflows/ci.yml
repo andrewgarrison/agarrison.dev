@@ -1,0 +1,73 @@
+name: CI
+
+# Every PR runs everything: lint, format, types, unit tests and the production
+# build, as two parallel jobs. Budget: each job finishes inside a minute, and
+# each check inside its own budget below (`timeout` fails a step that runs
+# over). A check that outgrows its budget is a bug to fix, not a number to raise.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  # A new commit on a PR cancels that PR's run in progress. Runs on main are
+  # never cancelled: they seed the caches PRs restore.
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Checks (format, lint, types, unit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          filter: blob:none
+      - uses: ./.github/actions/setup
+      # Type-aware lint and the type check both read Next's generated route
+      # types (PageProps and friends).
+      - name: Route types
+        run: timeout 10s bunx next typegen
+      # Each check runs even when an earlier one fails, so one run reports
+      # every failure.
+      - name: Format
+        if: ${{ !cancelled() }}
+        run: timeout 2s bun run fmt:check
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: timeout 2s bun run lint
+      - name: Types
+        if: ${{ !cancelled() }}
+        run: timeout 5s bun check --no-script
+      - name: Unit tests
+        if: ${{ !cancelled() }}
+        run: timeout 30s bun test
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          filter: blob:none
+      - uses: ./.github/actions/setup
+      - name: Restore Next.js build cache
+        id: next-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .next/cache
+          key: next-${{ hashFiles('bun.lock') }}-${{ hashFiles('src/**', 'public/**', 'next.config.ts', 'tsconfig.json') }}
+          restore-keys: next-${{ hashFiles('bun.lock') }}-
+      - name: Build
+        run: timeout 40s bun run build
+      - name: Save Next.js build cache
+        if: steps.next-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .next/cache
+          key: ${{ steps.next-cache.outputs.cache-primary-key }}
