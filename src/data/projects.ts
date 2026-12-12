@@ -143,10 +143,7 @@ export const projects: Project[] = [
   },
 ];
 
-export const getFeaturedProjects = (): Project[] => {
-  return projects.filter((project) => project.featured);
-};
+export const getFeaturedProjects = (): Project[] => projects.filter((project) => project.featured);
 
-export const getProjectBySlug = (slug: string): Project | undefined => {
-  return projects.find((project) => project.slug === slug);
-};
+export const getProjectBySlug = (slug: string): Project | undefined =>
+  projects.find((project) => project.slug === slug);

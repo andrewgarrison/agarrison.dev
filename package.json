@@ -2,11 +2,19 @@
   "name": "agarrison.dev",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "bun@1.4.5-canary.20261212.1",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "typegen": "next typegen",
+    "lint": "bun lint --no-script --type-aware",
+    "lint:fix": "bun lint --no-script --type-aware --fix",
+    "fmt": "bun fmt --no-script",
+    "fmt:check": "bun fmt --no-script --check",
+    "check": "next typegen && bun check --no-script",
+    "verify": "next typegen && bun run fmt:check && bun run lint && bun check --no-script && bun test",
+    "prepare": "next typegen >/dev/null 2>&1; command -v hk >/dev/null 2>&1 && hk install || echo 'hk is not installed, so git hooks are off. Install it: brew install hk pkl'"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -18,12 +26,11 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",
+    "@types/bun": "1.4.5",
     "@types/node": "^26.6.4",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "eslint": "^9.39.5",
-    "eslint-config-next": "16.5.1",
     "tailwindcss": "^4.3.3",
-    "typescript": "^5.9.3"
+    "typescript": "7.0.2"
   }
 }

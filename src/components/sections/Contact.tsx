@@ -1,8 +1,9 @@
 'use client';
 
-import { forwardRef, useRef, useEffect } from 'react';
+import { gsap } from 'gsap';
+import { forwardRef, useEffect, useRef } from 'react';
+
 import { GlassCard } from '@/components/ui/GlassCard';
-import gsap from 'gsap';
 
 interface ContactLink {
   label: string;
@@ -41,7 +42,9 @@ export const Contact = forwardRef<HTMLElement>((props, ref) => {
   const hasAnimated = useRef(false);
 
   useEffect(() => {
-    if (hasAnimated.current) return;
+    if (hasAnimated.current) {
+      return;
+    }
 
     const rows = rowsRef.current?.querySelectorAll('.contact-row');
     if (rows && rows.length > 0) {
@@ -71,9 +74,7 @@ export const Contact = forwardRef<HTMLElement>((props, ref) => {
         <div className="section-content">
           <div className="space-y-3 text-base sm:text-lg text-white mb-8 sm:mb-10">
             <p>Email is the fastest way to reach me. I read everything.</p>
-            <p className="text-white/85">
-              Always up for interesting ideas, and coffee if you&apos;re in SF.
-            </p>
+            <p className="text-white/85">Always up for interesting ideas, and coffee if you&apos;re in SF.</p>
           </div>
 
           <div ref={rowsRef} className="space-y-3">
@@ -87,9 +88,11 @@ export const Contact = forwardRef<HTMLElement>((props, ref) => {
                 className="contact-row group flex items-center gap-4 p-4 rounded-2xl bg-white/5 border border-white/10
                            hover:bg-white/10 hover:border-white/25 transition-all duration-300"
               >
-                <span className="flex-shrink-0 w-10 h-10 rounded-full bg-white/10 border border-white/10
+                <span
+                  className="flex-shrink-0 w-10 h-10 rounded-full bg-white/10 border border-white/10
                                  flex items-center justify-center text-white/90
-                                 group-hover:scale-110 group-hover:bg-white/20 transition-all duration-300">
+                                 group-hover:scale-110 group-hover:bg-white/20 transition-all duration-300"
+                >
                   <svg
                     className="w-5 h-5"
                     fill="currentColor"

@@ -6,6 +6,10 @@
 // enough. A full page load starts with nothing pending and plays the normal
 // intro.
 
+// Fired on window when the section changes from outside the dock (a swipe),
+// so the dock can move its indicator.
+export const SECTION_CHANGE_EVENT = 'sectionchange';
+
 export type Section = 'home' | 'projects' | 'about' | 'contact';
 
 /** 1 = forward (exit left, enter from the right); -1 = backward. */

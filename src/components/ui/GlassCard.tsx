@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 interface GlassCardProps {
   children: ReactNode;
@@ -21,15 +21,13 @@ export function GlassCard({
     default: 'glass',
     strong: 'glass-strong',
     subtle: 'bg-white/5 border border-white/10',
-    ghost: 'bg-transparent'
+    ghost: 'bg-transparent',
   };
 
   const hoverClasses = hover ? 'glass-interactive cursor-pointer' : '';
 
   return (
-    <Component
-      className={`${baseClasses} ${variantClasses[variant]} ${hoverClasses} ${className}`}
-    >
+    <Component className={`${baseClasses} ${variantClasses[variant]} ${hoverClasses} ${className}`}>
       {children}
     </Component>
   );

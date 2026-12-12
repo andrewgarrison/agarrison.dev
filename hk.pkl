@@ -1,0 +1,52 @@
+// Git hooks, run by hk (https://hk.jdx.dev). `bun install` installs them (see
+// the prepare script). They are hooks rather than a line in AGENTS.md because
+// agents skip steps; a hook can't be skipped by forgetting it.
+//
+// - pre-commit: format and lint the staged files, fixing what can be fixed.
+// - pre-push:   the same checks as CI's Checks job (`bun run verify`). The
+//               production build stays in CI.
+amends "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Config.pkl"
+
+// Paths the linter and formatter ignore. bun lint lints nothing at all when one
+// of the files it's given is ignored, so they're kept out of every step.
+local ignored = List("next-env.d.ts", ".next/**", "plans/**", ".claude/**", "**/*.md")
+
+local staged = new Mapping<String, Step> {
+  ["fmt"] {
+    glob = List("**/*.{ts,tsx,js,mjs,cjs,json,jsonc,css,yml,yaml,toml}")
+    exclude = ignored
+    check = "bun fmt --no-script --check {{files}}"
+    fix = "bun fmt --no-script {{files}}"
+  }
+  ["lint"] {
+    glob = List("**/*.{ts,tsx,js,mjs,cjs}")
+    exclude = ignored
+    // Runs after fmt, so it lints the formatted files.
+    depends = List("fmt")
+    check = "bun lint --no-script --type-aware {{files}}"
+    // Lint fixes can leave code unformatted, so format again after them.
+    fix = "bun lint --no-script --type-aware --fix {{files}} && bun fmt --no-script {{files}}"
+  }
+}
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps = staged
+  }
+  ["pre-push"] {
+    steps {
+      ["ci-checks"] {
+        check = "bun run verify"
+      }
+    }
+  }
+  ["check"] {
+    steps = staged
+  }
+  ["fix"] {
+    fix = true
+    steps = staged
+  }
+}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 type Section = 'home' | 'projects' | 'about' | 'contact';
 
@@ -13,8 +13,12 @@ export function ParallaxBackground() {
 
   useEffect(() => {
     const updateSection = (section: Section) => {
-      if (dayRef.current) dayRef.current.dataset.section = section;
-      if (nightRef.current) nightRef.current.dataset.section = section;
+      if (dayRef.current) {
+        dayRef.current.dataset.section = section;
+      }
+      if (nightRef.current) {
+        nightRef.current.dataset.section = section;
+      }
     };
 
     const globalWindow = window as Window & { setParallaxSection?: (section: Section) => void };
@@ -27,18 +31,8 @@ export function ParallaxBackground() {
 
   return (
     <>
-      <div
-        ref={nightRef}
-        className="parallax-bg parallax-bg-night"
-        data-section="home"
-        aria-hidden="true"
-      />
-      <div
-        ref={dayRef}
-        className="parallax-bg parallax-bg-day"
-        data-section="home"
-        aria-hidden="true"
-      />
+      <div ref={nightRef} className="parallax-bg parallax-bg-night" data-section="home" aria-hidden="true" />
+      <div ref={dayRef} className="parallax-bg parallax-bg-day" data-section="home" aria-hidden="true" />
     </>
   );
 }

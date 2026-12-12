@@ -1,11 +1,14 @@
 'use client';
 
-import { useRef, useEffect, useCallback, useState } from 'react';
-import useSound from 'use-sound';
 import { usePathname, useRouter } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSound } from 'use-sound';
+
 import { useTheme } from '@/context/ThemeContext';
-import { JellyBlob, JELLY_PALETTES, type Pill } from './jelly/JellyBlob';
-import { SECTION_CHANGE_EVENT } from '@/components/SiteShell';
+import { SECTION_CHANGE_EVENT } from '@/lib/routeTransition';
+
+import { JELLY_PALETTES, JellyBlob } from './jelly/JellyBlob';
+import type { Pill } from './jelly/JellyBlob';
 
 type Section = 'home' | 'projects' | 'about' | 'contact';
 
@@ -61,7 +64,9 @@ export function Dock() {
   // The blob's rest shape for an item, in dock coordinates.
   const pillFor = useCallback((section: Section): Pill | null => {
     const el = itemRefs.current[section];
-    if (!el) return null;
+    if (!el) {
+      return null;
+    }
     return {
       left: el.offsetLeft,
       right: el.offsetLeft + el.offsetWidth,
@@ -74,7 +79,9 @@ export function Dock() {
   useEffect(() => {
     const canvas = canvasRef.current;
     const container = containerRef.current;
-    if (!canvas || !container) return;
+    if (!canvas || !container) {
+      return;
+    }
 
     const jelly = new JellyBlob(canvas);
     jellyRef.current = jelly;
@@ -82,17 +89,24 @@ export function Dock() {
     const layout = () => {
       jelly.resize(container.offsetWidth, container.offsetHeight, CANVAS_MARGIN);
       const first = pillFor(navItems[0].section);
-      const last = pillFor(navItems[navItems.length - 1].section);
-      if (first && last) jelly.setBounds(first.left - 2, last.right + 2);
+      const lastItem = navItems.at(-1);
+      const last = lastItem ? pillFor(lastItem.section) : null;
+      if (first && last) {
+        jelly.setBounds(first.left - 2, last.right + 2);
+      }
       const section = sectionForPath(activePathRef.current);
       const pill = section ? pillFor(section) : null;
-      if (pill) jelly.place(pill);
+      if (pill) {
+        jelly.place(pill);
+      }
     };
     layout();
     const observer = new ResizeObserver(layout);
     observer.observe(container);
 
-    const onVisibility = () => jelly.setVisible(document.visibilityState === 'visible');
+    const onVisibility = () => {
+      jelly.setVisible(document.visibilityState === 'visible');
+    };
     document.addEventListener('visibilitychange', onVisibility);
 
     // Handy for tuning the feel from devtools: window.__jelly.params
@@ -114,12 +128,16 @@ export function Dock() {
   // Follow route changes made outside the dock, like a project card link or the
   // project page's "All projects" link.
   useEffect(() => {
-    if (initialPath === activePathRef.current) return;
+    if (initialPath === activePathRef.current) {
+      return;
+    }
     activePathRef.current = initialPath;
     setActivePath(initialPath);
     const section = sectionForPath(initialPath);
     const pill = section ? pillFor(section) : null;
-    if (pill) jellyRef.current?.moveTo(pill);
+    if (pill) {
+      jellyRef.current?.moveTo(pill);
+    }
   }, [initialPath, pillFor]);
 
   // Keep the highlight and blob in sync on browser back/forward.
@@ -130,7 +148,9 @@ export function Dock() {
       setActivePath(newPath);
       const section = sectionForPath(newPath);
       const pill = section ? pillFor(section) : null;
-      if (pill) jellyRef.current?.moveTo(pill);
+      if (pill) {
+        jellyRef.current?.moveTo(pill);
+      }
     };
     window.addEventListener('popstate', syncPath);
     // Swipes navigate without going through the dock.
@@ -142,65 +162,95 @@ export function Dock() {
   }, [pillFor]);
 
   // Ask the page to navigate. It refuses mid-transition, and then the blob stays.
-  const navigate = useCallback((section: Section): boolean => {
-    const path = pathFor(section);
-    if (!path) return false;
-    const globalWindow = window as Window & { navigateToSection?: (section: Section) => boolean };
-    if (globalWindow.navigateToSection) {
-      if (!globalWindow.navigateToSection(section)) return false;
-    } else {
-      // Not on the section shell (e.g. a project page), so this is a real route change.
-      router.push(path);
-    }
-    activePathRef.current = path;
-    setActivePath(path);
-    return true;
-  }, [router]);
+  const navigate = useCallback(
+    (section: Section): boolean => {
+      const path = pathFor(section);
+      if (path === undefined) {
+        return false;
+      }
+      const globalWindow = window as Window & { navigateToSection?: (section: Section) => boolean };
+      if (globalWindow.navigateToSection) {
+        if (!globalWindow.navigateToSection(section)) {
+          return false;
+        }
+      } else {
+        // Not on the section shell (e.g. a project page), so this is a real route change.
+        router.push(path);
+      }
+      activePathRef.current = path;
+      setActivePath(path);
+      return true;
+    },
+    [router],
+  );
 
   // Press: tug toward another item, or squish the active one.
-  const handlePress = useCallback((section: Section) => {
-    const jelly = jellyRef.current;
-    if (!jelly) return;
-    pressed.current = section;
-    if (pathFor(section) === activePathRef.current) {
-      jelly.pressInPlace();
-      return;
-    }
-    const pill = pillFor(section);
-    if (pill) jelly.pressToward(pill);
-  }, [pillFor]);
+  const handlePress = useCallback(
+    (section: Section) => {
+      const jelly = jellyRef.current;
+      if (!jelly) {
+        return;
+      }
+      pressed.current = section;
+      if (pathFor(section) === activePathRef.current) {
+        jelly.pressInPlace();
+        return;
+      }
+      const pill = pillFor(section);
+      if (pill) {
+        jelly.pressToward(pill);
+      }
+    },
+    [pillFor],
+  );
 
   // Release: snap over if released on the pressed item, otherwise spring back.
-  const handleRelease = useCallback((section: Section) => {
-    const jelly = jellyRef.current;
-    const wasPressed = pressed.current;
-    pressed.current = null;
-    if (!jelly || wasPressed === null) return;
+  const handleRelease = useCallback(
+    (section: Section) => {
+      const jelly = jellyRef.current;
+      const wasPressed = pressed.current;
+      pressed.current = null;
+      if (!jelly || wasPressed === null) {
+        return;
+      }
 
-    // On a page under a section, its own item still navigates (back to the list).
-    const isOther = pathFor(section) !== activePathRef.current;
-    if (wasPressed === section && isOther && navigate(section)) {
-      jelly.release(pillFor(section));
-    } else {
-      jelly.release(null);
-    }
-  }, [navigate, pillFor]);
+      // On a page under a section, its own item still navigates (back to the list).
+      const isOther = pathFor(section) !== activePathRef.current;
+      if (wasPressed === section && isOther && navigate(section)) {
+        jelly.release(pillFor(section));
+      } else {
+        jelly.release(null);
+      }
+    },
+    [navigate, pillFor],
+  );
 
   const handleCancel = useCallback(() => {
-    if (pressed.current === null) return;
+    if (pressed.current === null) {
+      return;
+    }
     pressed.current = null;
     jellyRef.current?.release(null);
   }, []);
 
   // Keyboard activation (Enter/Space) arrives as a click with no pointer press.
-  const handleKeyboardClick = useCallback((e: React.MouseEvent, section: Section) => {
-    if (e.detail !== 0) return;
-    const pill = pillFor(section);
-    if (pill && navigate(section)) jellyRef.current?.moveTo(pill);
-  }, [navigate, pillFor]);
+  const handleKeyboardClick = useCallback(
+    (e: React.MouseEvent, section: Section) => {
+      if (e.detail !== 0) {
+        return;
+      }
+      const pill = pillFor(section);
+      if (pill && navigate(section)) {
+        jellyRef.current?.moveTo(pill);
+      }
+    },
+    [navigate, pillFor],
+  );
 
   const handlePointerMove = useCallback((e: React.PointerEvent) => {
-    if (e.pointerType !== 'mouse' || !containerRef.current) return;
+    if (e.pointerType !== 'mouse' || !containerRef.current) {
+      return;
+    }
     const rect = containerRef.current.getBoundingClientRect();
     jellyRef.current?.setPointer({ x: e.clientX - rect.left, y: e.clientY - rect.top });
   }, []);
@@ -220,8 +270,11 @@ export function Dock() {
 
           return (
             <button
+              type="button"
               key={item.section}
-              ref={(el) => { itemRefs.current[item.section] = el; }}
+              ref={(el) => {
+                itemRefs.current[item.section] = el;
+              }}
               onMouseDown={() => {
                 playClickDown();
                 handlePress(item.section);
@@ -242,10 +295,13 @@ export function Dock() {
                 handleRelease(item.section);
               }}
               onTouchCancel={handleCancel}
-              onClick={(e) => handleKeyboardClick(e, item.section)}
+              onClick={(e) => {
+                handleKeyboardClick(e, item.section);
+              }}
               className={isActive ? 'dock-item dock-item-active' : 'dock-item dock-item-inactive'}
               aria-label={`Navigate to ${item.label}`}
-              aria-current={activePath === item.path ? 'page' : isActive ? 'true' : undefined}
+              // 'page' on the item's own page; true on a page under it (e.g. a project).
+              aria-current={activePath === item.path ? 'page' : isActive}
             >
               <span className="relative z-10">{item.label}</span>
             </button>

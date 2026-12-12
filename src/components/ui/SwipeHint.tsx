@@ -1,7 +1,7 @@
 'use client';
 
+import { gsap } from 'gsap';
 import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
 
 const SEEN_KEY = 'swipeHintSeen';
 // Let the hero name finish animating in before the hint appears.
@@ -16,14 +16,18 @@ export function SwipeHint({ visible }: { visible: boolean }) {
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el) {
+      return;
+    }
 
     // Decided once, on the first run.
     if (eligible.current === null) {
       let seen = false;
       try {
         seen = localStorage.getItem(SEEN_KEY) === '1';
-      } catch {}
+      } catch {
+        // No storage: treat it as unseen.
+      }
       const touch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
       eligible.current = touch && !seen;
     }
@@ -38,7 +42,9 @@ export function SwipeHint({ visible }: { visible: boolean }) {
       return;
     }
 
-    if (!eligible.current || timeline.current) return;
+    if (!eligible.current || timeline.current) {
+      return;
+    }
 
     const chevrons = el.querySelectorAll('.swipe-hint-chevron');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -50,7 +56,9 @@ export function SwipeHint({ visible }: { visible: boolean }) {
         eligible.current = false;
         try {
           localStorage.setItem(SEEN_KEY, '1');
-        } catch {}
+        } catch {
+          // No storage: it may show again next visit, which is harmless.
+        }
       },
       onComplete: () => {
         timeline.current = null;
@@ -59,10 +67,12 @@ export function SwipeHint({ visible }: { visible: boolean }) {
 
     tl.fromTo(el, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' });
 
-    if (!reduceMotion) {
+    if (reduceMotion) {
+      tl.to({}, { duration: 2.5 });
+    } else {
       // Chevrons light up right-to-left, the way the finger moves.
       tl.fromTo(
-        [...chevrons].reverse(),
+        [...chevrons].toReversed(),
         { opacity: 0.25, x: 0 },
         {
           keyframes: [
@@ -73,23 +83,27 @@ export function SwipeHint({ visible }: { visible: boolean }) {
           repeat: 2,
           repeatDelay: 0.25,
         },
-        '-=0.2'
+        '-=0.2',
       );
-    } else {
-      tl.to({}, { duration: 2.5 });
     }
 
     tl.to(el, { opacity: 0, y: 4, duration: 0.6, ease: 'power2.in' }, '+=0.4');
     timeline.current = tl;
   }, [visible]);
 
-  useEffect(() => () => {
-    timeline.current?.kill();
-    timeline.current = null;
-  }, []);
+  useEffect(
+    () => () => {
+      timeline.current?.kill();
+      timeline.current = null;
+    },
+    [],
+  );
 
   return (
-    <div className="fixed inset-x-0 bottom-28 z-40 flex justify-center pointer-events-none md:hidden" aria-hidden="true">
+    <div
+      className="fixed inset-x-0 bottom-28 z-40 flex justify-center pointer-events-none md:hidden"
+      aria-hidden="true"
+    >
       <div
         ref={ref}
         className="swipe-hint flex items-center gap-2 text-white/85 text-[11px] uppercase tracking-[0.2em] drop-shadow-[0_1px_4px_rgba(0,0,0,0.3)]"
