@@ -141,6 +141,50 @@ export const projects: Project[] = [
       github: 'https://github.com/andrewgarrison/agar',
     },
   },
+  {
+    id: 'finance-hub',
+    slug: 'finance-hub',
+    title: 'Finance Hub',
+    overview:
+      'A desktop app for your money. Open it with your morning coffee and see your net worth, what moved today and what your own investing rules say to do next.',
+    description:
+      'Most people avoid looking at their finances because it’s tedious and a little scary. Finance Hub tries to make it the opposite. One number up top, every account’s move today underneath, and a short list of next steps drawn from rules you write: a target weight for each holding, a dip worth buying on your watchlist, an emergency fund that’s running low. If you already have a system, it holds you to it. If you don’t, the starter rules are a gentle way to get one. It’s open source, and your data never leaves your computer.',
+    date: '2026-12',
+    tags: ['Electron', 'React', 'TypeScript', 'Bun', 'Desktop'],
+    featured: true,
+    status: 'in-progress',
+    statusNote: 'Dashboard and rules engine working',
+    story: [
+      {
+        heading: 'A website that lives on your desktop',
+        skill: 'Desktop app architecture',
+        body: 'Finance Hub is an Electron app: a React window on top of a Node process. The window can’t touch the disk or the network. It asks the main process through a small typed bridge, and the main process checks everything it receives before saving it. That split keeps a bug in the UI from ever corrupting your data file.',
+      },
+      {
+        heading: 'Your rules, not mine',
+        skill: 'Product design',
+        body: 'The suggestions aren’t advice. They’re your own rules, checked against live prices. Each rule is a small pure function that returns what it found, so adding a new kind of rule takes one function and one test, and the dashboard explains every flag in plain numbers: how far off target, how many dollars, about how many shares.',
+      },
+      {
+        heading: 'Private by default',
+        skill: 'Privacy and security',
+        body: 'There’s no account and no server. Everything is stored in one file on your own machine, outside the code, so the project can be fully open source without anyone’s numbers ending up in it. The only thing that goes over the network is ticker symbols, to fetch prices.',
+      },
+      {
+        heading: 'CI in under a minute',
+        skill: 'Engineering practice',
+        body: 'The same toolchain as this site: Bun for installs, linting, formatting, type checks and tests, all strict. Git hooks catch problems before a commit lands, and every pull request runs the full check and a production build in parallel jobs, each with a one-minute budget.',
+      },
+      {
+        heading: 'What’s next',
+        skill: 'Product judgement',
+        body: 'Downloadable installers for Mac and Windows, importing accounts from a broker’s CSV export, and a first run that teaches the starter rules in plain English, so someone who has never thought about their finances can open it and feel excited instead of overwhelmed.',
+      },
+    ],
+    links: {
+      github: 'https://github.com/andrewgarrison/finance-hub',
+    },
+  },
 ];
 
 export const getFeaturedProjects = (): Project[] => projects.filter((project) => project.featured);
